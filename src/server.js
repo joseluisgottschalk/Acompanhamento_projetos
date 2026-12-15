@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import {
-  one, all, run, tx, novoCodigo, configEmpresa, normalizarConfig, CHAVES_PRAZO, CHAVES_USUARIOS, ajustarDiaUtil,
+  db, one, all, run, tx, novoCodigo, configEmpresa, normalizarConfig, CHAVES_PRAZO, CHAVES_USUARIOS, ajustarDiaUtil,
 } from './db.js';
 import {
   temNivel, exigeLogin, exigeNivel, exigePlataforma, carregarUsuario, criarSessao, encerrarSessao, tentarLogin,
@@ -23,14 +23,21 @@ const PORT = Number(process.env.PORT || 3000);
 const upload = multer({ dest: path.join(os.tmpdir(), 'atas-upload'), limits: { fileSize: 500 * 1024 * 1024 } });
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '5mb' }));
-app.use(carregarUsuario);
+// Atrás do proxy HTTPS da hospedagem (Render, Railway, nginx…): usa o IP real do cliente.
+if (process.env.TRUST_PROXY !== 'false') app.set('trust proxy', 1);
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'same-origin');
+  if (process.env.COOKIE_SECURE === 'true') res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   next();
 });
+// Verificação de saúde para a hospedagem (sem login, sem dados).
+app.get('/api/saude', (req, res) => {
+  try { one('SELECT 1 AS ok'); res.json({ ok: true }); } catch { res.status(503).json({ ok: false }); }
+});
+app.use(express.json({ limit: '5mb' }));
+app.use(carregarUsuario);
 app.use(express.static(path.join(aqui, '..', 'public')));
 
 const hoje = () => new Date().toISOString().slice(0, 10);
@@ -820,4 +827,13 @@ app.use((err, req, res, _next) => {
 
 bootstrapAdmin();
 iniciarAgendador();
-app.listen(PORT, () => console.log(`Atas de Reunião rodando em http://localhost:${PORT}`));
+const servidor = app.listen(PORT, () => console.log(`Atas de Reunião rodando em http://localhost:${PORT}`));
+
+// Desligamento seguro: a hospedagem envia SIGTERM a cada nova versão; fecha conexões e o banco.
+for (const sinal of ['SIGTERM', 'SIGINT']) {
+  process.on(sinal, () => {
+    console.log(`[servidor] ${sinal} recebido, encerrando…`);
+    servidor.close(() => { try { db.close(); } catch {} process.exit(0); });
+    setTimeout(() => process.exit(0), 8000).unref();
+  });
+}

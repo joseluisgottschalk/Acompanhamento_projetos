@@ -13,7 +13,7 @@ const servidor = spawn(process.execPath, ['src/server.js'], {
   env: {
     PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, TMP: process.env.TMP,
     PORT: String(PORTA), DATA_DIR: DADOS, IA_MODO: 'basico',
-    ADMIN_USER: 'plataforma', ADMIN_PASSWORD: 'senha-plat-2026', // credenciais só deste teste, banco descartável
+    ADMIN_USER: 'plataforma', ADMIN_PASSWORD: 'plat-Xk29-teste-2026', // credenciais só deste teste, banco descartável
   },
   stdio: ['ignore', 'pipe', 'inherit'],
 });
@@ -44,11 +44,11 @@ const PW = 'senha-teste-123';
 
 // Plataforma
 const plat = cliente();
-let r = await plat('/api/auth/login', 'POST', { usuario: 'plataforma', senha: 'senha-plat-2026' });
+let r = await plat('/api/auth/login', 'POST', { usuario: 'plataforma', senha: 'plat-Xk29-teste-2026' });
 ok(r.s === 200, 'login admin da plataforma');
 r = await plat('/api/plataforma/empresas');
 ok(r.s === 403, 'plataforma precisa trocar a senha inicial');
-r = await plat('/api/auth/senha', 'POST', { atual: 'senha-plat-2026', nova: 'senha-plat-2027', confirmacao: 'senha-plat-2027' });
+r = await plat('/api/auth/senha', 'POST', { atual: 'plat-Xk29-teste-2026', nova: 'senha-plat-2027', confirmacao: 'senha-plat-2027' });
 ok(r.s === 200, 'troca de senha da plataforma', r);
 r = await plat('/api/projetos');
 ok(r.s === 403, 'plataforma não acessa dados de empresas', r);

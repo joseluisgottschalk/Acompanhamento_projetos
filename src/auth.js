@@ -139,6 +139,10 @@ export function bootstrapAdmin() {
     console.warn('[auth] ADMIN_USER/ADMIN_PASSWORD inválidos (senha mínima de 8 caracteres).');
     return;
   }
+  if (/troque|change-?me|^senha|^password|^12345678/i.test(s) || (process.env.NODE_ENV === 'production' && s.length < 12)) {
+    console.warn('[auth] ADMIN_PASSWORD fraca ou ainda com o valor de exemplo; o administrador NÃO foi criado. Use uma senha aleatória (12+ caracteres em produção).');
+    return;
+  }
   if (one('SELECT 1 FROM usuarios WHERE usuario = ?', u)) {
     console.warn(`[auth] O usuário "${u}" já existe numa empresa; escolha outro ADMIN_USER para a plataforma.`);
     return;

@@ -1,0 +1,36 @@
+# Render Blueprint: em render.com, New → Blueprint → escolha este repositório.
+# O banco SQLite precisa de disco persistente, disponível a partir do plano "starter" (pago).
+services:
+  - type: web
+    name: atas-tarefas
+    runtime: docker
+    plan: starter
+    region: virginia
+    healthCheckPath: /api/saude
+    autoDeploy: true
+    disk:
+      name: dados
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_USER
+        value: admin
+      # Valores secretos: o Render pede para você preencher no painel ao criar o serviço.
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

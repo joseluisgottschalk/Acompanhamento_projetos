@@ -21,6 +21,43 @@ npm test        # sobe um servidor isolado com banco temporário e testa a API
 
 O `npm test` cria duas empresas e confere isolamento entre elas, níveis de acesso, aprovação e suspensão de empresa, regras de prazo, deslocamento de projeto e avisos. Não toca no seu banco em `data/`. O GitHub Actions roda os dois a cada push e pull request (Node 22 e 24).
 
+## Publicar na internet
+
+O app precisa de um servidor Node rodando o tempo todo e de um **disco persistente** para o banco (`DATA_DIR`). O GitHub Pages não serve: ele só mostra páginas estáticas. Hospedagens sem disco (como planos grátis que apagam os arquivos a cada nova versão) perdem todos os dados.
+
+### Opção 1: Render (mais simples)
+
+1. Em [render.com](https://render.com), entre com o GitHub e clique em **New → Blueprint**.
+2. Escolha este repositório. O Render lê o [render.yaml](render.yaml) e cria o serviço com Docker, disco de 1 GB em `/data` e a verificação de saúde.
+3. Preencha os valores secretos que ele pedir:
+   - `ADMIN_PASSWORD`: senha **forte e aleatória** (12+ caracteres) do administrador da plataforma. Senhas de exemplo são recusadas.
+   - `APP_URL`: o endereço do serviço, por exemplo `https://atas-tarefas.onrender.com` (vai nos links dos e-mails).
+   - `ANTHROPIC_API_KEY`: chave da API para gerar as atas com Claude. Sem ela, as atas saem no modo básico.
+   - `SMTP_*`: para os avisos saírem por e-mail. Opcional.
+4. Ao terminar o deploy, abra o endereço e entre com `admin` e a senha definida. A troca de senha é exigida no primeiro acesso.
+
+O disco persistente exige o plano pago *Starter* do Render. Cada push na `main` publica uma nova versão automaticamente.
+
+### Opção 2: Railway, Fly.io ou similar
+
+Use o [Dockerfile](Dockerfile). Crie um **volume** montado em `/data` e defina as mesmas variáveis da opção 1. A verificação de saúde é `GET /api/saude`.
+
+### Opção 3: servidor próprio (VPS)
+
+```bash
+cp .env.example .env      # ajuste ADMIN_PASSWORD, APP_URL, SMTP e ANTHROPIC_API_KEY
+docker compose up -d
+```
+
+O [docker-compose.yml](docker-compose.yml) guarda o banco no volume `dados`. Coloque um proxy HTTPS na frente (Caddy ou nginx) apontando para a porta 3000.
+
+### Cuidados em produção
+
+- Sempre atrás de **HTTPS**, com `COOKIE_SECURE=true` (já é o padrão na imagem Docker).
+- Faça **backup** do arquivo `/data/atas.db` regularmente (no Render: Disks → Snapshots).
+- Na hospedagem, a IA só funciona com `ANTHROPIC_API_KEY`. O login `ant auth login` vale apenas para a sua máquina.
+- Áudio/vídeo direto (`TRANSCRIBE_CMD`) não vem na imagem. Use as transcrições que o Meet e o Teams já geram.
+
 ## Fluxo
 
 1. **Reuniões e atas → Nova ata**: envie a transcrição que a plataforma gera junto com a gravação, ou cole o texto.
@@ -116,6 +153,7 @@ Acima das empresas fica o **administrador da plataforma**. Ele só aprova, suspe
 - `scripts/`: `criar-admin.js` (administradores) e `check.js` (verificação de sintaxe)
 - `test/api.test.mjs`: teste de ponta a ponta da API
 - `.github/`: CI (GitHub Actions), Dependabot e modelos de issue e pull request
+- `Dockerfile`, `docker-compose.yml`, `render.yaml`: publicação na internet
 - `data/atas.db`: banco SQLite, criado automaticamente (fora do git; a pasta pode ser trocada com `DATA_DIR`)
 - `exemplos/reuniao-teams-exemplo.vtt`: transcrição de exemplo para teste
 

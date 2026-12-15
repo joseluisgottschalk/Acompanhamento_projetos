@@ -1,0 +1,17 @@
+# Para servidor próprio (VPS): docker compose up -d
+# Coloque um proxy HTTPS na frente (Caddy, nginx, Traefik) apontando para a porta 3000.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env          # crie a partir de .env.example (ADMIN_PASSWORD forte, APP_URL, SMTP, ANTHROPIC_API_KEY)
+    environment:
+      DATA_DIR: /data
+      COOKIE_SECURE: "true"
+    volumes:
+      - dados:/data
+
+volumes:
+  dados:

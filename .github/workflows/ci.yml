@@ -25,3 +25,15 @@ jobs:
         run: npm run check
       - name: Testes da API (isolamento entre empresas, níveis, prazos e avisos)
         run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir a imagem
+        run: docker build -t atas-tarefas .
+      - name: Subir o container e checar a saúde
+        run: |
+          docker run -d --name app -p 3000:3000 -e ADMIN_USER=admin -e ADMIN_PASSWORD="$(openssl rand -hex 16)" atas-tarefas
+          for i in $(seq 1 20); do curl -fsS http://localhost:3000/api/saude && exit 0; sleep 1; done
+          docker logs app; exit 1
