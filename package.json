@@ -1,0 +1,27 @@
+{
+  "name": "atas-reunioes",
+  "version": "1.0.0",
+  "description": "Atas automáticas de reuniões (Google Meet / Teams) com controle de projetos, tarefas, prazos e responsáveis",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "criar-admin": "node --env-file-if-exists=.env scripts/criar-admin.js",
+    "promover-admin": "node --env-file-if-exists=.env scripts/criar-admin.js --promover",
+    "check": "node scripts/check.js",
+    "test": "node test/api.test.mjs"
+  },
+  "keywords": ["atas", "reunioes", "google-meet", "teams", "gantt", "tarefas", "projetos", "claude"],
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "mammoth": "^1.8.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.16"
+  }
+}

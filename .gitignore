@@ -1,0 +1,26 @@
+﻿# Dependências
+node_modules/
+
+# Banco de dados e arquivos enviados (dados reais — nunca versionar)
+data/
+uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Segredos: use .env.example como modelo
+.env
+.env.*
+!.env.example
+
+# Configurações locais de ferramentas
+.claude/
+.vscode/
+.idea/
+
+# Sistema e logs
+.DS_Store
+Thumbs.db
+npm-debug.log*
+*.log
